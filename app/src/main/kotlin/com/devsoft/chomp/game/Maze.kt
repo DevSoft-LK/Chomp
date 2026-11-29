@@ -68,6 +68,24 @@ class Maze {
         return null
     }
 
+    fun tunnelDestination(
+        position: GridPosition,
+        direction: Direction
+    ): GridPosition? {
+
+        if (position.row != 9) return null
+
+        return when {
+            direction == Direction.LEFT && position.column == 0 ->
+                GridPosition(9, columnCount - 1)
+
+            direction == Direction.RIGHT && position.column == columnCount - 1 ->
+                GridPosition(9, 0)
+
+            else -> null
+        }
+    }
+
     init {
         require(tiles.all { it.length == columnCount }) {
             "All maze rows must have the same length."
