@@ -1,4 +1,3 @@
-
 package com.devsoft.chomp.game
 
 class PacManMovement(

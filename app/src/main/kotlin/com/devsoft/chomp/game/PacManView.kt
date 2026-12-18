@@ -1,4 +1,3 @@
-
 package com.devsoft.chomp.game
 
 import android.content.Context
@@ -31,8 +30,8 @@ class PacManView(context: Context) : View(context) {
 
     private val maze = Maze()
     private val pacMan = PacManMovement(maze)
-
     private val foodManager = FoodManager(maze)
+    private val scoreManager = ScoreManager()
 
     // --------------------------------------------------
     // Touch input
@@ -75,7 +74,18 @@ class PacManView(context: Context) : View(context) {
         override fun run() {
             pacMan.update()
 
-            foodManager.collect(pacMan.position)
+            val foodCollected = foodManager.collect(pacMan.position)
+
+            if (foodCollected) {
+                scoreManager.addPoints(10)
+            }
+
+            // Collect power food
+            val powerFoodCollected = foodManager.collectPowerFood(pacMan.position)
+
+            if (powerFoodCollected) {
+                scoreManager.addPoints(50)
+            }
 
             invalidate()
             postDelayed(this, MOVE_INTERVAL_MS)
@@ -118,7 +128,21 @@ class PacManView(context: Context) : View(context) {
         val boardHeight = tileSize * maze.rowCount
 
         val offsetX = (width - boardWidth) / 2f
-        val offsetY = (height - boardHeight) / 2f
+
+        val scoreAreaHeight = 60f
+        val offsetY = scoreAreaHeight +
+                (height - scoreAreaHeight - boardHeight) / 2f
+
+        paint.color = Color.WHITE
+        paint.textSize = 40f
+        paint.textAlign = Paint.Align.CENTER
+
+        canvas.drawText(
+            "SCORE: ${scoreManager.score}",
+            width / 2f,
+            offsetY - 15f,
+            paint
+        )
 
         // Draw maze tiles
         for (row in 0 until maze.rowCount) {
@@ -186,6 +210,26 @@ class PacManView(context: Context) : View(context) {
                     'r' -> drawSprite(
                         canvas, redGhostBitmap, destination
                     )
+
+                    '*' -> {
+                        val foodPosition = GridPosition(row, column)
+
+                        if (foodManager.hasPowerFood(foodPosition)) {
+                            val centerX = destination.centerX()
+                            val centerY = destination.centerY()
+
+                            val powerFoodSize = tileSize * 0.4f
+
+                            val powerDestination = RectF(
+                                centerX - powerFoodSize,
+                                centerY - powerFoodSize,
+                                centerX + powerFoodSize,
+                                centerY + powerFoodSize
+                            )
+
+                            drawSprite(canvas, powerFoodBitmap, powerDestination)
+                        }
+                    }
                 }
             }
         }
